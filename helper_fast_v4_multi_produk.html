@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WA Helper Fast V4 - Multi Produk</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --line:#d7deea;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --blue:#2563eb;
+      --green:#059669;
+      --gray:#6b7280;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    .wrap{
+      max-width:1200px;
+      margin:0 auto;
+      padding:18px;
+    }
+    h1{
+      margin:0 0 6px 0;
+      font-size:28px;
+    }
+    .sub{
+      color:var(--muted);
+      font-size:14px;
+      margin-bottom:14px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:1.05fr 0.95fr;
+      gap:16px;
+    }
+    .card{
+      background:var(--card);
+      border-radius:16px;
+      padding:16px;
+      box-shadow:0 4px 18px rgba(0,0,0,.07);
+    }
+    label{
+      display:block;
+      font-weight:700;
+      margin:10px 0 8px 0;
+    }
+    textarea,input,button{
+      font:inherit;
+    }
+    textarea,input{
+      width:100%;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+      outline:none;
+    }
+    textarea:focus,input:focus{
+      border-color:var(--blue);
+      box-shadow:0 0 0 3px rgba(37,99,235,.12);
+    }
+    #rawText{
+      min-height:430px;
+      resize:vertical;
+      line-height:1.45;
+    }
+    #outputText{
+      min-height:285px;
+      resize:vertical;
+      line-height:1.45;
+      white-space:pre-wrap;
+      background:#f8fafc;
+    }
+    .row3{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:12px;
+    }
+    .btns{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+    button{
+      border:0;
+      border-radius:12px;
+      padding:12px 16px;
+      cursor:pointer;
+      color:#fff;
+      font-weight:700;
+    }
+    .primary{background:var(--blue)}
+    .green{background:var(--green)}
+    .gray{background:var(--gray)}
+    .small{
+      padding:9px 12px;
+      font-size:14px;
+    }
+    .pillrow{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:8px;
+    }
+    .pill{
+      background:#eef4ff;
+      color:#1d4ed8;
+      border-radius:999px;
+      padding:7px 10px;
+      font-size:13px;
+    }
+    .stats{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:12px;
+    }
+    .stat{
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:10px 12px;
+      background:#fbfdff;
+    }
+    .stat .k{
+      color:var(--muted);
+      font-size:12px;
+      margin-bottom:4px;
+    }
+    .stat .v{
+      font-weight:700;
+      font-size:18px;
+    }
+    .hint{
+      font-size:13px;
+      color:var(--muted);
+      margin-top:8px;
+      line-height:1.4;
+    }
+    .hot{
+      background:#111827;
+      color:#fff;
+      border-radius:8px;
+      padding:2px 7px;
+      font-size:12px;
+    }
+    .ok{
+      color:var(--green);
+      font-weight:700;
+    }
+    @media (max-width: 920px){
+      .grid,.row3,.stats{
+        grid-template-columns:1fr;
+      }
+      #rawText{min-height:240px}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>WA Helper Fast V4</h1>
+  <div class="sub">
+    Multi produk: helper akan membaca <span class="hot">Pilih Paket</span> dari chat, ambil harga otomatis jika ada, lalu generate balasan sesuai order.
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="btns" style="margin-top:0">
+        <button class="green small" id="pasteBtn">Paste dari clipboard</button>
+        <button class="gray small" id="clearBtn">Reset cepat</button>
+      </div>
+
+      <label for="rawText">Pesan customer</label>
+      <textarea id="rawText" placeholder="Paste chat customer di sini..."></textarea>
+      <div class="hint">Setelah paste, helper akan coba baca otomatis nama, metode pembayaran, dan Pilih Paket. Jika paket berisi harga, harga akan ikut terisi otomatis.</div>
+    </div>
+
+    <div class="card">
+      <div class="row3">
+        <div>
+          <label for="ongkirAsli">Ongkir asli</label>
+          <input id="ongkirAsli" type="number" min="0" step="1" placeholder="11000" />
+        </div>
+        <div>
+          <label for="sapaan">Sapaan</label>
+          <input id="sapaan" type="text" value="Kak" />
+        </div>
+        <div>
+          <label for="hargaProduk">Harga paket</label>
+          <input id="hargaProduk" type="number" min="0" step="1" value="69000" />
+        </div>
+      </div>
+
+      <div class="pillrow">
+        <div class="pill">Nama: <span id="detectedName">-</span></div>
+        <div class="pill">Metode: <span id="detectedMethod">-</span></div>
+        <div class="pill">Paket: <span id="detectedPackage">-</span></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="k">Markup</div><div class="v" id="statMarkup">Rp 0</div></div>
+        <div class="stat"><div class="k">Ongkir markup</div><div class="v" id="statMarkupShip">Rp 0</div></div>
+        <div class="stat"><div class="k">Ongkir diskon</div><div class="v" id="statDiscountShip">Rp 0</div></div>
+        <div class="stat"><div class="k">Total</div><div class="v" id="statTotal">Rp 69.000</div></div>
+      </div>
+
+      <div class="btns">
+        <button class="primary" id="generateBtn">Generate + Copy</button>
+        <button class="green" id="copyBtn">Copy hasil</button>
+      </div>
+
+      <label for="outputText">Balasan siap kirim</label>
+      <textarea id="outputText" readonly placeholder="Hasil akan muncul di sini..."></textarea>
+
+      <div class="hint">
+        Alur tercepat: <span class="ok">Paste chat → helper baca Pilih Paket → ketik ongkir → Enter → paste ke WhatsApp</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const rawText = document.getElementById('rawText');
+const ongkirAsliInput = document.getElementById('ongkirAsli');
+const sapaanInput = document.getElementById('sapaan');
+const hargaProdukInput = document.getElementById('hargaProduk');
+const outputText = document.getElementById('outputText');
+const detectedName = document.getElementById('detectedName');
+const detectedMethod = document.getElementById('detectedMethod');
+const detectedPackage = document.getElementById('detectedPackage');
+const statMarkup = document.getElementById('statMarkup');
+const statMarkupShip = document.getElementById('statMarkupShip');
+const statDiscountShip = document.getElementById('statDiscountShip');
+const statTotal = document.getElementById('statTotal');
+
+function roundToNearestHundred(value){
+  return Math.round(value / 100) * 100;
+}
+
+function formatRupiah(num){
+  const n = Math.round(Number(num) || 0);
+  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+function normalizeText(t){
+  return (t || "")
+    .replace(/\u00A0/g, ' ')
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n");
+}
+
+function cleanExtractedValue(v){
+  return (v || "")
+    .replace(/^[:*\s-]+/, '')
+    .replace(/[*\s]+$/g, '')
+    .trim();
+}
+
+function findFieldByRegex(text, patterns){
+  const normalized = normalizeText(text);
+  for(const pattern of patterns){
+    const m = normalized.match(pattern);
+    if(m && m[1]){
+      const val = cleanExtractedValue(m[1]);
+      if(val) return val;
+    }
+  }
+  return "";
+}
+
+function findLineValue(text, fieldName){
+  const lines = normalizeText(text).split("\n");
+  const target = fieldName.toLowerCase();
+  for(let line of lines){
+    const plain = line.replace(/\*/g,'').trim();
+    const lower = plain.toLowerCase();
+    if(lower.startsWith(target)){
+      const idx = plain.indexOf(':');
+      if(idx >= 0){
+        const val = cleanExtractedValue(plain.slice(idx + 1));
+        if(val) return val;
+      } else {
+        const val = cleanExtractedValue(plain.slice(fieldName.length));
+        if(val) return val;
+      }
+    }
+  }
+  return "";
+}
+
+function detectName(text){
+  return (
+    findFieldByRegex(text, [
+      /(?:^|\n)\s*\*?nama\*?\s*:\s*([^\n]+)/i,
+      /(?:^|\n)\s*nama\s+([^\n:][^\n]*)/i
+    ]) ||
+    findLineValue(text, 'nama') ||
+    "Customer"
+  );
+}
+
+function detectMethod(text){
+  const v = (
+    findFieldByRegex(text, [
+      /(?:^|\n)\s*\*?metode\s*pembayaran\*?\s*:\s*([^\n]+)/i
+    ]) ||
+    findLineValue(text, 'metode pembayaran') ||
+    ""
+  ).toUpperCase();
+
+  if(v.includes("TRANSFER")) return "TRANSFER";
+  if(v.includes("COD")) return "COD";
+  if((text || "").toUpperCase().includes("TRANSFER")) return "TRANSFER";
+  return "COD";
+}
+
+function detectPackage(text){
+  return (
+    findFieldByRegex(text, [
+      /(?:^|\n)\s*\*?pilih\s*paket\*?\s*:\s*([^\n]+)/i
+    ]) ||
+    findLineValue(text, 'pilih paket') ||
+    ""
+  );
+}
+
+function extractPriceFromPackage(packageText){
+  if(!packageText) return null;
+  const normalized = packageText
+    .replace(/\./g, '')
+    .replace(/,/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const m = normalized.match(/rp\s*([0-9]+)/i);
+  if(m && m[1]) return Number(m[1]);
+  return null;
+}
+
+function getDisplayPackage(packageText){
+  return packageText || "Stick Penghitam Rambut";
+}
+
+function buildPackageLine(packageText, hargaFmt){
+  const display = getDisplayPackage(packageText);
+  if(/rp\s*[0-9\.]+/i.test(display)) return display;
+  return `${display} Rp ${hargaFmt}`;
+}
+
+function parseAndPreview(){
+  const text = rawText.value || "";
+  const nama = detectName(text);
+  const metode = detectMethod(text);
+  const paket = detectPackage(text);
+  const paketPrice = extractPriceFromPackage(paket);
+
+  detectedName.textContent = nama;
+  detectedMethod.textContent = metode;
+  detectedPackage.textContent = paket || "-";
+
+  if(paketPrice && !Number.isNaN(paketPrice)){
+    hargaProdukInput.value = paketPrice;
+  }
+
+  updatePreview();
+}
+
+function updatePreview(){
+  const hargaProduk = Number(hargaProdukInput.value || 69000);
+  const ongkirAsli = Number(ongkirAsliInput.value || 0);
+
+  let markup = 0;
+  let ongkirMarkup = 0;
+  let ongkirDiskon = 0;
+  let total = hargaProduk;
+
+  if(ongkirAsli > 0){
+    markup = Math.max(1500, 3500 - (ongkirAsli * 0.03));
+    markup = Math.round(markup);
+    ongkirMarkup = roundToNearestHundred(ongkirAsli + markup);
+    ongkirDiskon = roundToNearestHundred(ongkirMarkup * 0.9);
+    total = roundToNearestHundred(hargaProduk + ongkirDiskon);
+  }
+
+  statMarkup.textContent = "Rp " + formatRupiah(markup);
+  statMarkupShip.textContent = "Rp " + formatRupiah(ongkirMarkup);
+  statDiscountShip.textContent = "Rp " + formatRupiah(ongkirDiskon);
+  statTotal.textContent = "Rp " + formatRupiah(total);
+}
+
+function buildReply(){
+  const text = rawText.value || "";
+  const nama = detectName(text);
+  const metode = detectMethod(text);
+  const paket = detectPackage(text);
+  const sapaan = (sapaanInput.value || "Kak").trim();
+  const hargaProduk = Number(hargaProdukInput.value || extractPriceFromPackage(paket) || 69000);
+  const ongkirAsli = Number(ongkirAsliInput.value || 0);
+
+  let markup = 0;
+  let ongkirMarkup = 0;
+  let ongkirDiskon = 0;
+  let total = hargaProduk;
+
+  if(ongkirAsli > 0){
+    markup = Math.max(1500, 3500 - (ongkirAsli * 0.03));
+    markup = Math.round(markup);
+    ongkirMarkup = roundToNearestHundred(ongkirAsli + markup);
+    ongkirDiskon = roundToNearestHundred(ongkirMarkup * 0.9);
+    total = roundToNearestHundred(hargaProduk + ongkirDiskon);
+  }
+
+  const hargaFmt = formatRupiah(hargaProduk);
+  const paketLine = buildPackageLine(paket, hargaFmt);
+  const ongkirMarkupFmt = formatRupiah(ongkirMarkup);
+  const ongkirDiskonFmt = formatRupiah(ongkirDiskon);
+  const totalFmt = formatRupiah(total);
+
+  if(metode === "TRANSFER"){
+    return `Terima kasih ${sapaan} ${nama} 🙏 Pesanan kami proses ya.
+
+📦 ${paketLine}
+🚚 Ongkir Rp ${ongkirMarkupFmt} diskon 10% → Rp ${ongkirDiskonFmt}
+💳 Total Transfer: Rp ${totalFmt}
+
+Silakan transfer ke:
+Bank Mandiri
+No Rek: 1420005460562
+a/n Rachmat Dhanny
+
+atau
+
+Bank BNI
+No Rek: 312237335
+a/n Rachmat Dhanny
+
+Mohon konfirmasi setelah transfer agar pesanan segera diproses ya ${sapaan} 🙏
+Jika alamat/HP perlu diperbaiki, mohon kabari ya ${sapaan}.`;
+  }
+
+  return `Terima kasih ${sapaan} ${nama} 🙏 Pesanan kami proses kirim ya.
+
+📦 ${paketLine}
+🚚 Ongkir Rp ${ongkirMarkupFmt} diskon 10% → Rp ${ongkirDiskonFmt}
+💳 Total COD: Rp ${totalFmt}
+
+COD Rp ${totalFmt} dibayar ke kurir saat barang diterima 🙏
+Jika alamat/HP perlu diperbaiki, mohon kabari ya ${sapaan}.`;
+}
+
+async function copyText(text){
+  try{
+    await navigator.clipboard.writeText(text);
+    return true;
+  }catch(e){
+    outputText.removeAttribute('readonly');
+    outputText.select();
+    document.execCommand('copy');
+    outputText.setAttribute('readonly', true);
+    return true;
+  }
+}
+
+async function generateAndCopy(){
+  parseAndPreview();
+  const result = buildReply();
+  outputText.value = result;
+  await copyText(result);
+}
+
+function resetForNext(){
+  rawText.value = "";
+  ongkirAsliInput.value = "";
+  outputText.value = "";
+  detectedName.textContent = "-";
+  detectedMethod.textContent = "-";
+  detectedPackage.textContent = "-";
+  hargaProdukInput.value = "69000";
+  updatePreview();
+  rawText.focus();
+}
+
+async function pasteFromClipboard(){
+  try{
+    const text = await navigator.clipboard.readText();
+    rawText.value = text || "";
+    parseAndPreview();
+    ongkirAsliInput.focus();
+    ongkirAsliInput.select();
+  }catch(e){
+    alert("Browser tidak mengizinkan baca clipboard otomatis. Paste manual dengan Cmd+V / Ctrl+V ya.");
+    rawText.focus();
+  }
+}
+
+document.getElementById('pasteBtn').addEventListener('click', pasteFromClipboard);
+document.getElementById('clearBtn').addEventListener('click', resetForNext);
+document.getElementById('generateBtn').addEventListener('click', () => generateAndCopy());
+document.getElementById('copyBtn').addEventListener('click', () => copyText(outputText.value || ""));
+
+rawText.addEventListener('input', () => {
+  parseAndPreview();
+});
+
+rawText.addEventListener('paste', () => {
+  setTimeout(() => {
+    parseAndPreview();
+    ongkirAsliInput.focus();
+    ongkirAsliInput.select();
+  }, 20);
+});
+
+ongkirAsliInput.addEventListener('input', updatePreview);
+
+ongkirAsliInput.addEventListener('keydown', async (e) => {
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    await generateAndCopy();
+  }
+});
+
+hargaProdukInput.addEventListener('input', updatePreview);
+sapaanInput.addEventListener('input', parseAndPreview);
+
+window.addEventListener('load', () => {
+  updatePreview();
+  rawText.focus();
+});
+</script>
+</body>
+</html>
